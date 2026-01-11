@@ -1,0 +1,32 @@
+services:
+  customer-engagement-analyzer:
+    build: .
+    ports:
+      - "8501:8501"
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      # Override specific paths for Docker
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/service-account-key.json
+      - UPLOAD_DIR=/app/uploads
+      - OUTPUT_DIR=/app/outputs
+      - LOCAL_STORAGE_DIR=/app/local_storage
+      - API_BASE_URL=http://localhost:8000
+      - FFMPEG_BINARY=ffmpeg
+      - FFPROBE_BINARY=ffprobe
+      - LOCAL_DEVELOPMENT=false
+      - DEBUG=true
+      
+    volumes:
+      - ./service-account-key.json:/app/service-account-key.json:ro
+      - ./uploads:/app/uploads
+      - ./outputs:/app/outputs
+      - ./local_storage:/app/local_storage
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
